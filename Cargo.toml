@@ -1,9 +1,11 @@
 [package]
 name = "forge-data"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Structured data decomposition into tiles for Plato agents"
 license = "MIT"
+repository = "https://github.com/SuperInstance/forge-data"
+exclude = ["AGENT.md", "CLAUDE.md", "memory/", ".github/"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
