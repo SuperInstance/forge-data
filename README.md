@@ -14,41 +14,48 @@ Each tile carries:
 - A schema key (ordered field names)
 - Arbitrary metadata
 
-## Installation
+## Install
 
 ```toml
 [dependencies]
-forge-data = { git = "https://github.com/SuperInstance/forge-data" }
+forge-data = "0.2"
 ```
 
 ## Usage
 
 ```rust
-use forge_data::{DataDecomposer, DataTile, DataKind};
+# fn main() -> Result<(), forge_data::DataError> {
+use forge_data::{DataDecomposer};
 
 // Parse CSV
-let tiles = DataDecomposer::parse_csv("name,age\nAlice,30\nBob,25");
+let tiles = DataDecomposer::parse_csv("name,age\nAlice,30\nBob,25")?;
 
 // Detect format
 let kind = DataDecomposer::detect_format("[1,2,3]"); // JsonNode
 
 // Filter
-let filtered = DataDecomposer::filter(&tiles, "age", "gt", "25");
+let filtered = DataDecomposer::filter(&tiles, "age", "gt", "25")?;
 
 // Sort
 let sorted = DataDecomposer::sort(&mut tiles.clone(), "age", true);
 
 // Aggregate
-let avg = DataDecomposer::aggregate(&tiles, "age", "mean");
+let avg = DataDecomposer::aggregate(&tiles, "age", "mean")?;
 
 // Reconstruct
-let csv_out = DataDecomposer::reconstruct_csv(&tiles);
-let json_out = DataDecomposer::reconstruct_json(&tiles);
+let csv_out = DataDecomposer::reconstruct_csv(&tiles)?;
+let json_out = DataDecomposer::reconstruct_json(&tiles)?;
 
 // Schema & stats
 let fields = DataDecomposer::schema(&tiles);
 let stats = DataDecomposer::stats(&tiles);
+# Ok(())
+# }
 ```
+
+## What it will not do
+
+Reading and writing return an error instead of dropping data: a broken quote, a row with too many fields, a repeated column name, invalid JSON, an integer that `f64` cannot hold. Unquoted text becomes a number only if the number is written the same way, so `02139` stays text. Unquoted fields are trimmed, and blank lines are skipped in tables of two or more columns.
 
 ## API
 
@@ -72,6 +79,11 @@ let stats = DataDecomposer::stats(&tiles);
 - `uuid` — unique tile IDs
 
 No external CSV/YAML parsing libraries. All formats handled manually.
+
+## Version history
+
+- 0.2.0: see CHANGELOG.md and crates.io.
+- 0.1.0: see crates.io.
 
 ## License
 
