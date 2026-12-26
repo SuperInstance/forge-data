@@ -121,7 +121,11 @@ impl DataDecomposer {
         let input = input.strip_prefix('\u{feff}').unwrap_or(input);
         let records = input
             .lines()
-            .map(|l| l.split('\t').map(|f| (f.trim().to_string(), false)).collect())
+            .map(|l| {
+                l.split('\t')
+                    .map(|f| (f.trim().to_string(), false))
+                    .collect()
+            })
             .collect();
         table(records, DataKind::TsvRow, "\t")
     }
@@ -155,7 +159,11 @@ impl DataDecomposer {
             let va = a.values.get(field);
             let vb = b.values.get(field);
             let ord = compare_values(va, vb);
-            if desc { ord.reverse() } else { ord }
+            if desc {
+                ord.reverse()
+            } else {
+                ord
+            }
         });
         tiles.to_vec()
     }
@@ -206,7 +214,11 @@ impl DataDecomposer {
             .iter()
             .map(|f| {
                 let plain = !f.is_empty() && !needs_quotes(f);
-                if plain { f.clone() } else { quote(f) }
+                if plain {
+                    f.clone()
+                } else {
+                    quote(f)
+                }
             })
             .collect();
         let mut lines = vec![header.join(",")];
@@ -226,7 +238,11 @@ impl DataDecomposer {
                     Some(Value::Bool(b)) => b.to_string(),
                     Some(v @ (Value::Array(_) | Value::Object(_))) => {
                         let json = tile_value_to_json(v)?.to_string();
-                        if needs_quotes(&json) { quote(&json) } else { json }
+                        if needs_quotes(&json) {
+                            quote(&json)
+                        } else {
+                            json
+                        }
                     }
                     Some(Value::Null) | None => String::new(),
                 });
@@ -481,10 +497,7 @@ fn json_value_to_value(v: serde_json::Value) -> Result<Value, DataError> {
     Ok(match v {
         serde_json::Value::String(s) => Value::Text(s),
         serde_json::Value::Number(n) => {
-            let whole = n
-                .as_i64()
-                .map(i128::from)
-                .or(n.as_u64().map(i128::from));
+            let whole = n.as_i64().map(i128::from).or(n.as_u64().map(i128::from));
             match n.as_f64() {
                 Some(f) if whole.is_none_or(|i| f as i128 == i) => Value::Number(f),
                 _ => return fail(format!("number cannot be held exactly: {n}")),
@@ -605,7 +618,9 @@ mod tests {
         let tiles = DataDecomposer::parse_csv(input).unwrap();
         assert_eq!(tiles.len(), 2);
         assert!(matches!(tiles[0].values.get("desc"), Some(Value::Text(s)) if s == "Hello, World"));
-        assert!(matches!(tiles[1].values.get("desc"), Some(Value::Text(s)) if s == "He said \"hi\""));
+        assert!(
+            matches!(tiles[1].values.get("desc"), Some(Value::Text(s)) if s == "He said \"hi\"")
+        );
     }
 
     #[test]
@@ -636,7 +651,10 @@ mod tests {
         let input = r#"[{"name":"Alice","addr":{"city":"NYC"}}]"#;
         let tiles = DataDecomposer::parse_json(input).unwrap();
         assert_eq!(tiles.len(), 1);
-        assert!(matches!(tiles[0].values.get("addr"), Some(Value::Object(_))));
+        assert!(matches!(
+            tiles[0].values.get("addr"),
+            Some(Value::Object(_))
+        ));
     }
 
     #[test]
@@ -657,12 +675,18 @@ mod tests {
     #[test]
     fn test_detect_json() {
         assert_eq!(DataDecomposer::detect_format("[1,2]"), DataKind::JsonNode);
-        assert_eq!(DataDecomposer::detect_format("{\"a\":1}"), DataKind::JsonNode);
+        assert_eq!(
+            DataDecomposer::detect_format("{\"a\":1}"),
+            DataKind::JsonNode
+        );
     }
 
     #[test]
     fn test_detect_tsv() {
-        assert_eq!(DataDecomposer::detect_format("a\tb\n1\t2"), DataKind::TsvRow);
+        assert_eq!(
+            DataDecomposer::detect_format("a\tb\n1\t2"),
+            DataKind::TsvRow
+        );
     }
 
     #[test]
@@ -800,7 +824,10 @@ mod tests {
         let input = r#"[{"active":true,"note":null}]"#;
         let tiles = DataDecomposer::parse_json(input).unwrap();
         assert_eq!(tiles.len(), 1);
-        assert!(matches!(tiles[0].values.get("active"), Some(Value::Bool(true))));
+        assert!(matches!(
+            tiles[0].values.get("active"),
+            Some(Value::Bool(true))
+        ));
         assert!(matches!(tiles[0].values.get("note"), Some(Value::Null)));
     }
 

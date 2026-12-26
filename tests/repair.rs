@@ -15,7 +15,10 @@ fn identifiers_keep_their_digits() {
 #[test]
 fn nulls_do_not_stop_sorting() {
     let mut t = D::parse_csv("a,b\n3,x\n,x\n1,x").unwrap();
-    let got: Vec<Value> = D::sort(&mut t, "a", false).iter().map(|t| text(t, "a")).collect();
+    let got: Vec<Value> = D::sort(&mut t, "a", false)
+        .iter()
+        .map(|t| text(t, "a"))
+        .collect();
     assert_eq!(got, [Value::Null, Value::Number(1.0), Value::Number(3.0)]);
 }
 
@@ -35,8 +38,23 @@ fn invalid_json_is_not_an_empty_list() {
 fn csv_round_trip_on_random_tables() {
     // Fixed seed. The values that came out must come back.
     let pool = [
-        "", " ", "a", " a ", "02139", "1.50", "-3", "7", "true", "TRUE", "nan", "a,b", "q\"q",
-        "l\nm", "r\rs", "12345678901234567", "\u{feff}z",
+        "",
+        " ",
+        "a",
+        " a ",
+        "02139",
+        "1.50",
+        "-3",
+        "7",
+        "true",
+        "TRUE",
+        "nan",
+        "a,b",
+        "q\"q",
+        "l\nm",
+        "r\rs",
+        "12345678901234567",
+        "\u{feff}z",
     ];
     let mut seed = 11u64;
     let mut pick = |n: usize| {
